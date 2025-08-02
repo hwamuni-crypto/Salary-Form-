@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Calculator | Biocoll Neuro</title>
+    <!-- Link to Tailwind CSS for utility-first styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Link to Google Fonts for custom typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- EASY THEME CUSTOMIZATION --- */
+        :root {
+            --primary-color: #ff8c00; /* Dark Orange */
+            --primary-color-hover: #cc7000; /* Darker Orange on hover */
+            --secondary-color: #1e90ff; /* Blue accent */
+            /* IMPORTANT: This background image URL must be publicly accessible to work on a live website. */
+            /* Using a placeholder as the original link may not be public. */
+            --login-bg-image: url('https://placehold.co/1920x1080/1a202c/ffffff?text=Background');
+            --form-background-color: #2d3748;
+            --font-color: #e2e8f0;
+            --label-color: #a0aec0;
+            --border-color: #4a5568;
+            --font-family: 'Inter', sans-serif;
+            --base-font-size: 16px;
+            --border-radius: 12px;
+        }
+        /* --- END CUSTOMIZATION --- */
+
+        body {
+            font-family: var(--font-family);
+            font-size: var(--base-font-size);
+            background-color: #1a202c; /* Fallback color */
+            color: var(--font-color);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Background setup for the entire page */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: var(--login-bg-image);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            filter: blur(4px);
+            z-index: -2;
+        }
+        
+        body::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0, 0, 0, 0.6); /* Dark overlay to improve readability */
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        #loginForm, #salaryForm {
+            background: rgba(45, 55, 72, 0.85); /* Semi-transparent dark form for a modern look */
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 30px 40px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        h2 {
+            color: #fff;
+            text-align: center;
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            color: var(--label-color);
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            margin-bottom: 15px;
+            background-color: rgba(26, 32, 44, 0.8);
+            color: #e2e8f0;
+        }
+        
+        input[readonly] {
+            background-color: #4a5568;
+            cursor: not-allowed;
+        }
+
+        button {
+            width: 100%;
+            background: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.4);
+        }
+
+        button:hover {
+            background: var(--primary-color-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 140, 0, 0.5);
+        }
+        
+        .author {
+            position: fixed;
+            bottom: 10px;
+            right: 15px;
+            font-size: 14px;
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+            z-index: 100;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .hidden {
+            display: none;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 640px) {
+            body { padding: 10px; }
+            #loginForm, #salaryForm { padding: 20px; }
+            h2 { font-size: 1.5em; }
+            .author { position: static; text-align: center; margin-top: 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- LOGIN FORM: Initially visible -->
+        <div id="loginForm">
+            <h2>Welcome to Biocoll Neuro</h2>
+            <div class="form-grid">
+                <div class="full-width">
+                    <label for="loginUser">Username</label>
+                    <input type="text" id="loginUser" placeholder="Enter your username">
+                </div>
+                <div class="full-width">
+                    <label for="loginPass">Password</label>
+                    <input type="password" id="loginPass" placeholder="Enter your password">
+                </div>
+            </div>
+            <button onclick="login()">Login</button>
+            <p id="loginError" class="text-red-400 text-center mt-4 font-bold"></p>
+        </div>
+
+        <!-- SALARY FORM: Initially hidden -->
+        <div id="salaryForm" class="hidden">
+            <form id="form">
+                <h2>Salary Calculation</h2>
+                <div class="form-grid">
+                    <!-- Read-only fields populated after login -->
+                    <div><label>Username:</label><input type="text" id="userField" name="Username" readonly></div>
+                    <div><label>Name:</label><input type="text" name="Name" id="Name" readonly></div>
+                    <div><label>Code:</label><input type="text" name="Code" id="Code" readonly></div>
+                    <div><label>Month:</label><input type="text" name="Month" id="Month" readonly></div>
+                    
+                    <!-- User input fields -->
+                    <div><label>Position:</label><input type="text" name="Position" id="Position"></div>
+                    <div><label>Area:</label><input type="text" name="Area" id="Area"></div>
+                    <div><label>Standard Working Days:</label><input type="number" id="Standard_Working_Days" value="26" class="calculation-input"></div>
+                    <div><label>Salary (MMK):</label><input type="number" name="Salary" id="Salary" class="calculation-input"></div>
+                    <div><label>Phone Bill (MMK):</label><input type="number" name="Phone Bill" id="Phone_Bill" class="calculation-input"></div>
+                    <div><label>DA (MMK):</label><input type="number" name="DA" id="DA" class="calculation-input"></div>
+                    <div><label>DR for Return Trip (MMK):</label><input type="number" name="DR for Return Trip (MMK)" id="DR_Return_Rate" class="calculation-input"></div>
+                    <div><label>EXTRA Exp (MMK):</label><input type="number" name="EXTRA Exp" id="EXTRA_Exp" class="calculation-input"></div>
+                    <div><label>No Day Work in Town:</label><input type="number" name="No Day Work in Town" id="No_Day_Work_in_Town" class="calculation-input"></div>
+                    <div><label>No Of Day Return:</label><input type="number" name="No Of Day Return" id="No_Of_Day_Return" class="calculation-input"></div>
+                    <div><label>No Of Day Trip:</label><input type="number" name="No Of Day Trip" id="No_Of_Day_Trip" class="calculation-input"></div>
+                    <div><label>No of Leave Days:</label><input type="number" name="No of Leave Days" id="Leave" class="calculation-input"></div>
+                    <div><label>Leave Date:</label><input type="date" name="Leave Date" id="Leave_Date"></div>
+                    <div id="leaveReasonContainer" class="hidden"><label>Reason For Leave:</label><select name="Reason For Leave"><option value="">Select Reason</option><option value="Sick">Sick</option><option value="Personal">Personal</option><option value="Other">Other</option></select></div>
+                    
+                    <!-- Calculated fields -->
+                    <div><label>No of DAY worked in Month:</label><input type="text" name="No of DAY worked in Month" id="No_of_DAY_worked_in_Month" readonly></div>
+                    <div><label>Advance (MMK):</label><input type="number" name="Advance" id="Advance" class="calculation-input"></div>
+                    <div class="full-width"><label>Receivable Amount (MMK):</label><input type="text" name="Receivable Amount" id="Receivable_Amount" class="text-2xl font-bold" readonly></div>
+                    <div class="full-width"><label>Remark:</label><input type="text" name="Remark" id="Remark"></div>
+                </div>
+                <br>
+                <div class="form-grid">
+                    <button type="submit">Submit to Admin</button>
+                    <button type="button" id="submitAndSaveBtn">Submit to Admin & Save Receipt</button>
+                </div>
+                <p id="submitStatus" class="text-center mt-4 font-bold"></p>
+            </form>
+        </div>
+    </div>
+    <!-- Developer Credit -->
+    <p class="author">Developed by Han Win Aung</p>
+
+    <script>
+        // --- CONFIGURATION ---
+        // This is the API endpoint for your SheetDB project.
+        const API_BASE = "https://sheetdb.io/api/v1/j8nayqz4ch1qu";
+
+        // --- INITIALIZATION ---
+        // Automatically set the current month and year on page load.
+        document.getElementById("Month").value = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+        /**
+         * Handles the login process by verifying credentials against the "CODE" sheet in Google Sheets.
+         */
+        function login() {
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value.trim();
+            const loginError = document.getElementById('loginError');
+
+            if (!user || !pass) {
+                loginError.innerText = 'Please enter both username and password.';
+                return;
+            }
+
+            loginError.innerText = 'Logging in...';
+
+            // Fetch user data from the 'CODE' sheet based on username and password.
+            fetch(`${API_BASE}/search?sheet=CODE&Username=${user}&Password=${pass}`)
+                .then(res => res.json())
+                .then(data => {
+                    // Check if a user was found and their status is 'on'.
+                    if (data.length > 0 && String(data[0].STAUS).toLowerCase().trim() === 'on') {
+                        // Hide login form, show salary form
+                        document.getElementById('loginForm').classList.add('hidden');
+                        document.getElementById('salaryForm').classList.remove('hidden');
+                        
+                        // Populate user-specific fields from the spreadsheet data
+                        document.getElementById('userField').value = user;
+                        document.getElementById('Name').value = data[0].Name || '';
+                        document.getElementById('Code').value = data[0].Code || '';
+                        loginError.innerText = '';
+                    } else {
+                        loginError.innerText = 'Access denied or incorrect password.';
+                    }
+                })
+                .catch(err => {
+                    console.error('Login API Error:', err);
+                    loginError.innerText = 'Connection error. Please check your internet.';
+                });
+        }
+
+        /**
+         * Calculates the salary based on values from the form inputs.
+         * This function is called every time a relevant input changes.
+         */
+        function updateCalculations() {
+            // Read all numerical inputs, defaulting to 0 if empty.
+            const salary = parseFloat(document.getElementById('Salary').value) || 0;
+            const standardWorkDays = parseFloat(document.getElementById('Standard_Working_Days').value) || 26;
+            const phoneBill = parseFloat(document.getElementById('Phone_Bill').value) || 0;
+            const da = parseFloat(document.getElementById('DA').value) || 0;
+            const drReturn = parseFloat(document.getElementById('DR_Return_Rate').value) || 0;
+            const extraExp = parseFloat(document.getElementById('EXTRA_Exp').value) || 0;
+            const workInTown = parseFloat(document.getElementById('No_Day_Work_in_Town').value) || 0;
+            const dayReturn = parseFloat(document.getElementById('No_Of_Day_Return').value) || 0;
+            const dayTrip = parseFloat(document.getElementById('No_Of_Day_Trip').value) || 0;
+            const advance = parseFloat(document.getElementById('Advance').value) || 0;
+
+            // Calculate total days worked and update the read-only field.
+            const totalDaysWorked = workInTown + dayReturn + dayTrip;
+            document.getElementById('No_of_DAY_worked_in_Month').value = totalDaysWorked;
+
+            // Core salary calculation logic
+            const dailySalary = standardWorkDays > 0 ? salary / standardWorkDays : 0;
+            const earnedSalary = dailySalary * totalDaysWorked;
+            const totalDA = da * workInTown;
+            const totalDR = drReturn * dayReturn;
+            
+            // Final receivable amount calculation
+            const receivableAmount = (earnedSalary + totalDA + phoneBill + totalDR + extraExp) - advance;
+            
+            // Format and display the final amount with currency and number formatting.
+            document.getElementById('Receivable_Amount').value = `MMK ${receivableAmount.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+        }
+        
+        /**
+         * Generates an HTML receipt in a new browser tab.
+         */
+        function generateReceipt() {
+            const data = {};
+            // Collect all form data for the receipt.
+            new FormData(document.getElementById('form')).forEach((value, key) => { data[key] = value });
+            // Manually add the calculated fields to the data object
+            data['No of DAY worked in Month'] = document.getElementById('No_of_DAY_worked_in_Month').value;
+            data['Receivable Amount'] = document.getElementById('Receivable_Amount').value;
+
+            // The HTML content for the new receipt window.
+            const receiptHTML = `
+                <html>
+                <head>
+                    <title>Salary Receipt for ${data.Name}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+                        .receipt-container { max-width: 600px; margin: auto; border: 1px solid #ccc; padding: 20px; border-radius: 10px; }
+                        .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+                        /* IMPORTANT: This logo URL must be publicly accessible. Using a placeholder. */
+                        .header img { max-width: 150px; }
+                        .header h2 { margin: 0; }
+                        .details-table { width: 100%; border-collapse: collapse; }
+                        .details-table td { padding: 8px; border-bottom: 1px solid #eee; }
+                        .details-table td:first-child { font-weight: bold; color: #555; }
+                        .total { font-size: 1.2em; font-weight: bold; color: #000; }
+                        .no-print { text-align: center; margin-top: 20px; }
+                        @media print { .no-print { display: none; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="receipt-container">
+                        <div class="header">
+                            <img src="https://placehold.co/150x50/ffffff/000000?text=Company+Logo" alt="Biocoll Neuro Logo" onerror="this.onerror=null;this.src='https://placehold.co/150x50/ffffff/000000?text=Logo+Not+Found';">
+                            <h2>Salary Receipt</h2>
+                        </div>
+                        <table class="details-table">
+                            <tr><td>Name:</td><td>${data.Name}</td></tr>
+                            <tr><td>Month:</td><td>${data.Month}</td></tr>
+                            <tr><td>Position:</td><td>${data.Position}</td></tr>
+                            <tr><td>Area:</td><td>${data.Area}</td></tr>
+                            <tr><td colspan="2"><hr></td></tr>
+                            <tr><td>Salary:</td><td>${parseFloat(data.Salary || 0).toLocaleString()} MMK</td></tr>
+                            <tr><td>Phone Bill:</td><td>${parseFloat(data['Phone Bill'] || 0).toLocaleString()} MMK</td></tr>
+                            <tr><td>DA:</td><td>${parseFloat(data.DA || 0).toLocaleString()} MMK</td></tr>
+                            <tr><td>DR for Return Trip:</td><td>${parseFloat(data['DR for Return Trip (MMK)'] || 0).toLocaleString()} MMK</td></tr>
+                            <tr><td>EXTRA Exp:</td><td>${parseFloat(data['EXTRA Exp'] || 0).toLocaleString()} MMK</td></tr>
+                             <tr><td colspan="2"><hr></td></tr>
+                            <tr><td>Days Worked:</td><td>${data['No of DAY worked in Month']}</td></tr>
+                            <tr><td>Advance:</td><td>- ${parseFloat(data.Advance || 0).toLocaleString()} MMK</td></tr>
+                             <tr><td colspan="2"><hr></td></tr>
+                            <tr class="total"><td>Receivable Amount:</td><td>${data['Receivable Amount']}</td></tr>
+                        </table>
+                    </div>
+                    <div class="no-print">
+                        <button onclick="window.print()">Print or Save as PDF</button>
+                        <button onclick="downloadText()">Download as Text</button>
+                    </div>
+                    <script>
+                        function downloadText() {
+                            const textContent = \`
+Salary Receipt
+-------------------------
+Name: ${data.Name}
+Month: ${data.Month}
+Position: ${data.Position}
+Area: ${data.Area}
+-------------------------
+Salary: ${parseFloat(data.Salary || 0).toLocaleString()} MMK
+Phone Bill: ${parseFloat(data['Phone Bill'] || 0).toLocaleString()} MMK
+DA: ${parseFloat(data.DA || 0).toLocaleString()} MMK
+DR for Return Trip: ${parseFloat(data['DR for Return Trip (MMK)'] || 0).toLocaleString()} MMK
+EXTRA Exp: ${parseFloat(data['EXTRA Exp'] || 0).toLocaleString()} MMK
+-------------------------
+Days Worked: ${data['No of DAY worked in Month']}
+Advance: - ${parseFloat(data.Advance || 0).toLocaleString()} MMK
+-------------------------
+Receivable Amount: ${data['Receivable Amount']}
+                            \`;
+                            const blob = new Blob([textContent.trim()], { type: 'text/plain' });
+                            const a = document.createElement('a');
+                            a.href = URL.createObjectURL(blob);
+                            a.download = \`Salary_Receipt_${data.Name.replace(/\\s/g, '_')}_${data.Month}.txt\`;
+                            a.click();
+                        }
+                    <\/script>
+                </body>
+                </html>
+            `;
+            // Open the new window and write the HTML to it.
+            const receiptWindow = window.open('', '_blank');
+            receiptWindow.document.write(receiptHTML);
+            receiptWindow.document.close();
+        }
+        
+        /**
+         * Submits the form data to both the 'Master' sheet and the individual's sheet.
+         * @returns {Promise<boolean>} - True for success, false for failure.
+         */
+        async function submitData() {
+            const submitStatus = document.getElementById('submitStatus');
+            submitStatus.innerText = 'Submitting...';
+            submitStatus.style.color = '#f6ad55';
+
+            // Collect form data into a simple object.
+            const formData = new FormData(document.getElementById('form'));
+            const data = {};
+            formData.forEach((value, key) => { data[key] = value });
+            data['No of DAY worked in Month'] = document.getElementById('No_of_DAY_worked_in_Month').value;
+            data['Receivable Amount'] = document.getElementById('Receivable_Amount').value;
+            const payload = { data: [data] }; // SheetDB expects data in an array
+
+            try {
+                // First, submit to the 'Master' sheet.
+                submitStatus.innerText = 'Submitting to Master sheet...';
+                const masterResponse = await fetch(`${API_BASE}?sheet=Master`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!masterResponse.ok) throw new Error('Master sheet submission failed.');
+                
+                // Second, submit to the individual's sheet (sheet name is their name).
+                submitStatus.innerText = 'Submitting to individual sheet...';
+                const nameSheet = encodeURIComponent(data['Name']);
+                const individualResponse = await fetch(`${API_BASE}?sheet=${nameSheet}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!individualResponse.ok) throw new Error('Individual sheet submission failed.');
+                
+                submitStatus.innerText = 'Submitted successfully!';
+                submitStatus.style.color = '#48bb78';
+                return true; // Indicate success
+
+            } catch (err) {
+                console.error('Submission Error:', err);
+                submitStatus.innerText = `Error: ${err.message}`;
+                submitStatus.style.color = '#f56565';
+                return false; // Indicate failure
+            }
+        }
+
+        /**
+         * Resets the form to its initial state after a successful submission.
+         * Keeps the user's name, code, and username populated for convenience.
+         */
+        function resetForm() {
+            // Preserve user-specific details that should not be cleared
+            const user = document.getElementById('userField').value;
+            const name = document.getElementById('Name').value;
+            const code = document.getElementById('Code').value;
+
+            // Reset the entire form to clear all inputs
+            document.getElementById('form').reset();
+            
+            // Restore the user-specific details
+            document.getElementById('userField').value = user;
+            document.getElementById('Name').value = name;
+            document.getElementById('Code').value = code;
+
+            // Reset other UI elements to their initial state
+            document.getElementById('Month').value = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+            document.getElementById('leaveReasonContainer').classList.add('hidden');
+            updateCalculations(); // Recalculate to show 0 values
+        }
+
+        // --- EVENT LISTENERS ---
+        // Add listeners to all calculation inputs to trigger real-time updates.
+        document.querySelectorAll('.calculation-input').forEach(input => {
+            input.addEventListener('input', updateCalculations);
+        });
+
+        // Show/hide the leave reason dropdown based on the number of leave days.
+        document.getElementById('Leave').addEventListener('input', function(e) {
+            const leaveReasonContainer = document.getElementById('leaveReasonContainer');
+            if (e.target.value && parseFloat(e.target.value) > 0) {
+                leaveReasonContainer.classList.remove('hidden');
+            } else {
+                leaveReasonContainer.classList.add('hidden');
+            }
+        });
+
+        // Handle the main form submission (Submit only).
+        document.getElementById('form').addEventListener('submit', async function(e) {
+            e.preventDefault(); // Prevent default form submission which would reload the page
+            const success = await submitData();
+            if (success) {
+                resetForm();
+            }
+        });
+        
+        // Handle the "Submit & Save" button click.
+        document.getElementById('submitAndSaveBtn').addEventListener('click', async function() {
+            const success = await submitData();
+            if (success) {
+                generateReceipt();
+                resetForm();
+            }
+        });
+
+        // Perform an initial calculation on page load to ensure fields are correctly formatted.
+        updateCalculations();
+    </script>
+</body>
+</html>
